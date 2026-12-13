@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garden Bros Mini 🍄</title>
+<style>
+* { box-sizing: border-box; user-select: none; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: linear-gradient(180deg, #b8dec6, #e9f2e4);
+  color: #2f4234;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+}
+.wrap {
+  width: min(780px, 100%);
+  background: #fffdf7;
+  border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(29, 52, 36, 0.15);
+  overflow: hidden;
+  border: 2px solid #dce7d5;
+}
+.top {
+  background: #e5efe0;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.top h1 { margin: 0; font-size: 19px; color: #456144; }
+.top-btns { display: flex; gap: 8px; }
+.btn-mini, .back {
+  background: #fff;
+  color: #3f5740;
+  border: 1px solid #c9d8c2;
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.picker {
+  padding: 12px 16px 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.char-btn {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid #dce6d6;
+  background: #f9fbf7;
+  cursor: pointer;
+  text-align: left;
+  color: #35493a;
+}
+.char-btn b { display: flex; justify-content: space-between; font-size: 14px; }
+.char-btn small { display: block; font-size: 11px; color: #5d725e; margin-top: 2px; }
+.char-btn.active[data-c="ima"] { background: #e3f3ff; border-color: #4ea2e8; }
+.char-btn.active[data-c="nci"] { background: #ffe4f0; border-color: #e26ea1; }
+.char-btn.active[data-c="paw"] { background: #ffe9cf; border-color: #ea8226; }
+
+.profile {
+  margin: 6px 16px 10px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  border: 1.5px solid #d5e2ce;
+  background: #f7faf4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.profile[data-c="ima"] { background: #edf7ff; border-color: #9ecdf5; }
+.profile[data-c="nci"] { background: #fff0f6; border-color: #f3adc9; }
+.profile[data-c="paw"] { background: #fff3e4; border-color: #f4be84; }
+.profile-left { display: flex; align-items: center; gap: 10px; }
+.pf-emoji { font-size: 28px; }
+.pf-title { font-weight: 800; font-size: 15px; }
+.pf-dob { font-size: 12px; font-weight: 600; color: #4f6751; }
+.pf-desc { font-size: 12px; margin-top: 2px; }
+.pf-tag {
+  background: #fff;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.hud {
+  margin: 0 16px 10px;
+  background: #edf3e8;
+  border-radius: 12px;
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.stage {
+  position: relative;
+  margin: 0 16px 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #c7d7bf;
+}
+canvas { display: block; width: 100%; height: 320px; }
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 253, 247, 0.92);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 18px;
+}
+.overlay h2 { margin: 0 0 6px; font-size: 21px; color: #456144; }
+.overlay p { margin: 0 0 12px; font-size: 12.5px; max-width: 420px; line-height: 1.5; }
+.play-btn {
+  background: #6f8d6b;
+  color: #fff;
+  border: 0;
+  border-radius: 11px;
+  padding: 9px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.touch {
+  display: none;
+  padding: 0 16px 12px;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.group { display: flex; gap: 8px; }
+.pad {
+  background: #e6efe0;
+  border: 1px solid #bfd0b6;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tip { text-align: center; font-size: 11.5px; color: #627663; padding: 0 16px 14px; }
+
+@media (max-width: 650px) {
+  .picker { grid-template-columns: 1fr; }
+  canvas { height: 270px; }
+  .touch { display: flex; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🍄 Garden Bros Mini</h1>
+    <div class="top-btns">
+      <button class="btn-mini" id="sndBtn" onclick="toggleSnd()">🔊 Suara: ON</button>
+      <a class="back" href="index.html">← Little Garden</a>
+    </div>
+  </div>
+
+  <div class="picker">
+    <button class="char-btn active" data-c="ima" onclick="pickChar('ima')">
+      <b><span>Ima</span><span>💧</span></b>
+      <small>19 Agt 2007 • Tidal Dash</small>
+    </button>
+    <button class="char-btn" data-c="nci" onclick="pickChar('nci')">
+      <b><span>Nci</span><span>🌸</span></b>
+      <small>03 Agt 2008 • Petal Shield</small>
+    </button>
+    <button class="char-btn" data-c="paw" onclick="pickChar('paw')">
+      <b><span>Paw</span><span>🔥</span></b>
+      <small>13 Nov 2007 • Ember Blast</small>
+    </button>
+  </div>
+
+  <div class="profile" id="pfCard" data-c="ima">
+    <div class="profile-left">
+      <div class="pf-emoji" id="pfEmoji">💧</div>
+      <div>
+        <div class="pf-title" id="pfTitle">Ima</div>
+        <div class="pf-dob" id="pfDob">Lahir: 19 Agustus 2007</div>
+        <div class="pf-desc" id="pfDesc">Lompat gesit & dash ke depan pakai E/Shift.</div>
+      </div>
+    </div>
+    <span class="pf-tag" id="pfTag">⚡ Tidal Dash</span>
+  </div>
+
+  <div class="hud">
+    <div>Player: <b id="hPlayer">💧 Ima</b></div>
+    <div>Map: <b id="hMap">🍃 Angin (Lv.1)</b></div>
+    <div>Skor: <b id="hScore">0</b></div>
+    <div>Nyawa: <b id="hLives">❤️❤️❤️</b></div>
+    <div>Best <span id="hBestLbl">Ima</span>: <b id="hBest">0</b></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cvs" width="740" height="320"></canvas>
+    <div class="overlay" id="ovl">
+      <h2 id="ovlTitle">Siap Lompat? 🍄</h2>
+      <p id="ovlDesc">Pilih karaktermu, ambil ⭐ & 🌼, hindari/injak 🐛, lalu sentuh bendera 🏁. Tiap level map berubah: Angin → Salju → Api → Air!</p>
+      <button class="play-btn" onclick="startGame()">Mulai Main</button>
+    </div>
+  </div>
+
+  <div class="touch">
+    <div class="group">
+      <button class="pad" id="pLeft">◀</button>
+      <button class="pad" id="pRight">▶</button>
+    </div>
+    <div class="group">
+      <button class="pad" id="pSkill">⚡ SKILL</button>
+      <button class="pad" id="pJump">LOMPAT ▲</button>
+    </div>
+  </div>
+
+  <div class="tip">Gerak: <b>A/D</b> atau <b>◀/▶</b> • Lompat: <b>W/↑/Spasi</b> • Skill: <b>E/Shift</b></div>
+</div>
+
+<script>
+const cvs = document.getElementById('cvs');
+const ctx = cvs.getContext('2d');
+
+/* SUARA WEB AUDIO (TANPA DOWNLOAD FILE) */
+let actx = null;
+let sndOn = true;
+
+function getCtx() {
+  if (!sndOn) return null;
+  if (!actx && (window.AudioContext || window.webkitAudioContext)) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+
+function toggleSnd() {
+  sndOn = !sndOn;
+  document.getElementById('sndBtn').textContent = sndOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+  if (sndOn) beep(520, 0.08, 'sine', 0.08);
+}
+
+function beep(f, dur, type = 'sine', vol = 0.09, endF = null) {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (endF) o.frequency.exponentialRampToValueAtTime(endF, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+
+const sfx = {
+  jump: () => beep(320, 0.13, 'triangle', 0.1, 620),
+  coin: () => { beep(800, 0.06, 'sine', 0.08); setTimeout(() => beep(1050, 0.09, 'sine', 0.08), 60); },
+  skill: () => beep(400, 0.15, 'sawtooth', 0.07, 700),
+  hit: () => beep(200, 0.2, 'sawtooth', 0.1, 90),
+  winLv: () => [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => beep(n, 0.12, 'triangle', 0.09), i * 75))
+};
+
+/* KARAKTER & MAP */
+const CHARS = {
+  ima: {
+    name: 'Ima', dob: '19 Agustus 2007', emoji: '💧', tag: '⚡ Tidal Dash',
+    desc: 'Magnet ⭐/🌼 lebih luas; tekan E/Shift untuk dash cepat.',
+    spd: 4.5, jmp: -11.6, mag: 46, cd: 100
+  },
+  nci: {
+    name: 'Nci', dob: '3 Agustus 2008', emoji: '🌸', tag: '🛡️ Petal Shield',
+    desc: 'Lompat paling tinggi; punya tameng bunga & bisa dipulihkan pakai E/Shift.',
+    spd: 4.3, jmp: -12.5, mag: 24, cd: 220
+  },
+  paw: {
+    name: 'Paw', dob: '13 November 2007', emoji: '🔥', tag: '🔥 Ember Blast',
+    desc: 'Lari paling ngebut; tembak bola api 🔥 ke musuh pakai E/Shift.',
+    spd: 5.2, jmp: -11.5, mag: 22, cd: 55
+  }
+};
+
+const MAPS = [
+  { id: 'wind', lbl: '🍃 Angin', top: '#cbe9dc', bot: '#f2f9f3', gTop: '#7eb074', gBot: '#6e5641', pTop: '#85b273', pBot: '#b68959' },
+  { id: 'snow', lbl: '❄️ Salju', top: '#c8e1f5', bot: '#f4f9fd', gTop: '#dcebf7', gBot: '#5d7387', pTop: '#edf6fc', pBot: '#8aa7bf' },
+  { id: 'fire', lbl: '🔥 Api', top: '#ffcaa3', bot: '#fff0e3', gTop: '#d96b38', gBot: '#4d3228', pTop: '#eb7d3c', pBot: '#7a4532' },
+  { id: 'water', lbl: '💧 Air', top: '#b3def7', bot: '#e7f6fd', gTop: '#4aa3c7', gBot: '#355c70', pTop: '#7ec8e3', pBot: '#689db8' }
+];
+
+let charId = 'ima', running = false, score = 0, lv = 1, lives = 3;
+let camX = 0, cdTimer = 0, dashTimer = 0, shield = true;
+const W = 2100, GY = 272;
+const pl = { x: 60, y: GY - 34, w: 32, h: 34, vx: 0, vy: 0, dir: 1, ground: false };
+const inp = { l: false, r: false, j: false };
+let plats = [], coins = [], foes = [], shots = [], fx = [];
+const flag = { x: W - 105, y: GY - 72, w: 34, h: 72 };
+
+const bestKey = id => `gbBest_${id}`;
+const getBest = id => Number(localStorage.getItem(bestKey(id)) || 0);
+const setBest = (id, v) => { if (v > getBest(id)) localStorage.setItem(bestKey(id), String(v)); };
+const curMap = () => MAPS[(lv - 1) % MAPS.length];
+
+function makeFx() {
+  const m = curMap();
+  fx = Array.from({ length: 28 }, () => ({
+    x: Math.random() * cvs.width,
+    y: Math.random() * GY,
+    s: 2 + Math.random() * 3.5,
+    vx: m.id === 'wind' ? 2.5 + Math.random() * 2 : (Math.random() - 0.5),
+    vy: m.id === 'fire' ? -(1.1 + Math.random() * 1.5) : (0.9 + Math.random() * 1.4),
+    p: Math.random() * 6.28
+  }));
+}
+
+function renderChar() {
+  const c = CHARS[charId];
+  document.getElementById('pfCard').setAttribute('data-c', charId);
+  document.getElementById('pfEmoji').textContent = c.emoji;
+  document.getElementById('pfTitle').textContent = c.name;
+  document.getElementById('pfDob').textContent = `Lahir: ${c.dob}`;
+  document.getElementById('pfDesc').textContent = c.desc;
+  document.getElementById('pfTag').textContent = c.tag;
+  document.querySelectorAll('.char-btn').forEach(b => b.classList.toggle('active', b.dataset.c === charId));
+}
+
+function hud() {
+  const c = CHARS[charId], m = curMap();
+  document.getElementById('hPlayer').textContent = `${c.emoji} ${c.name}`;
+  document.getElementById('hMap').textContent = `${m.lbl} (Lv.${lv})`;
+  document.getElementById('hScore').textContent = score;
+  document.getElementById('hLives').textContent = ('❤️'.repeat(Math.max(0, lives)) || '💔') + (charId === 'nci' && shield ? ' 🛡️' : '');
+  document.getElementById('hBestLbl').textContent = c.name;
+  document.getElementById('hBest').textContent = getBest(charId);
+}
+
+function pickChar(id) {
+  charId = id;
+  shield = (id === 'nci');
+  cdTimer = 0; dashTimer = 0;
+  renderChar(); hud();
+  if (!running) draw();
+}
+
+function doSkill() {
+  if (!running || cdTimer > 0) return;
+  cdTimer = CHARS[charId].cd;
+  sfx.skill();
+  if (charId === 'ima') { dashTimer = 13; pl.vx = pl.dir * 10; pl.vy = -2; }
+  else if (charId === 'nci') { shield = true; hud(); }
+  else if (charId === 'paw') { shots.push({ x: pl.x + (pl.dir > 0 ? pl.w + 4 : -12), y: pl.y + 17, vx: pl.dir * 8.5, r: 10 }); }
+}
+
+function loadLv(n) {
+  camX = 0; pl.x = 60; pl.y = GY - pl.h; pl.vx = 0; pl.vy = 0; pl.dir = 1; pl.ground = false;
+  shots = []; dashTimer = 0; shield = (charId === 'nci');
+  makeFx();
+  plats = [
+    { x: 0, y: GY, w: W, h: 55 },
+    { x: 220, y: 215, w: 120, h: 16 }, { x: 410, y: 168, w: 130, h: 16 },
+    { x: 620, y: 210, w: 135, h: 16 }, { x: 840, y: 158, w: 130, h: 16 },
+    { x: 1060, y: 200, w: 145, h: 16 }, { x: 1300, y: 150, w: 135, h: 16 },
+    { x: 1520, y: 198, w: 145, h: 16 }, { x: 1730, y: 155, w: 120, h: 16 }
+  ];
+  coins = [
+    [255,180],[295,180],[445,133],[485,133],[660,175],[700,175],
+    [875,123],[915,123],[1105,165],[1145,165],[1340,115],[1380,115],
+    [1565,163],[1605,163],[1770,120]
+  ].map(([x, y], i) => ({ x, y, r: 12, e: i % 3 === 0 ? '🌼' : '⭐', ok: false }));
+
+  const sp = 1 + (n - 1) * 0.22;
+  foes = [
+    { x: 350, y: GY - 26, w: 28, h: 26, vx: 1.5 * sp, min: 210, max: 560, ok: true },
+    { x: 760, y: GY - 26, w: 28, h: 26, vx: 1.8 * sp, min: 610, max: 980, ok: true },
+    { x: 1220, y: GY - 26, w: 28, h: 26, vx: 2.0 * sp, min: 1050, max: 1450, ok: true },
+    { x: 1650, y: GY - 26, w: 28, h: 26, vx: 2.2 * sp, min: 1510, max: 1900, ok: true }
+  ];
+}
+
+function startGame() {
+  getCtx();
+  score = 0; lv = 1; lives = 3; cdTimer = 0;
+  loadLv(1); hud();
+  document.getElementById('ovl').style.display = 'none';
+  running = true;
+  requestAnimationFrame(loop);
+}
+
+const hitBox = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+function step() {
+  const c = CHARS[charId], m = curMap();
+  if (cdTimer > 0) cdTimer--;
+  if (dashTimer > 0) dashTimer--;
+  else if (inp.l) { pl.vx = -c.spd; pl.dir = -1; }
+  else if (inp.r) { pl.vx = c.spd; pl.dir = 1; }
+  else pl.vx *= 0.75;
+
+  if (inp.j && pl.ground) { pl.vy = c.jmp; pl.ground = false; sfx.jump(); }
+
+  pl.vy += dashTimer > 0 ? 0.15 : 0.55;
+  pl.x = Math.max(0, Math.min(W - pl.w, pl.x + pl.vx));
+  const prevB = pl.y + pl.h;
+  pl.y += pl.vy;
+  pl.ground = false;
+
+  for (const p of plats) {
+    if (pl.x + pl.w > p.x + 4 && pl.x < p.x + p.w - 4 && pl.vy >= 0 && prevB <= p.y + 8 && pl.y + pl.h >= p.y) {
+      pl.y = p.y - pl.h; pl.vy = 0; pl.ground = true;
+    }
+  }
+
+  camX = Math.max(0, Math.min(W - cvs.width, pl.x - cvs.width * 0.35));
+
+  for (const coin of coins) {
+    if (coin.ok) continue;
+    const dx = (pl.x + pl.w / 2) - coin.x, dy = (pl.y + pl.h / 2) - coin.y, d = Math.hypot(dx, dy);
+    if (d < c.mag + 14 && d > 1) { coin.x += (dx / d) * 3.5; coin.y += (dy / d) * 3.5; }
+    if (d < coin.r + 16) { coin.ok = true; score += 25; setBest(charId, score); hud(); sfx.coin(); }
+  }
+
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.x += s.vx;
+    let gone = s.x < 0 || s.x > W;
+    for (const f of foes) {
+      if (f.ok && s.x + s.r > f.x && s.x - s.r < f.x + f.w && s.y + s.r > f.y && s.y - s.r < f.y + f.h) {
+        f.ok = false; gone = true; score += 50; setBest(charId, score); hud(); sfx.skill(); break;
+      }
+    }
+    if (gone) shots.splice(i, 1);
+  }
+
+  for (const f of foes) {
+    if (!f.ok) continue;
+    f.x += f.vx;
+    if (f.x <= f.min || f.x + f.w >= f.max) f.vx *= -1;
+    if (hitBox(pl, f)) {
+      if ((pl.vy > 0 && prevB <= f.y + 12) || dashTimer > 0) {
+        f.ok = false; if (pl.vy > 0) pl.vy = -8.5; score += 50; setBest(charId, score); hud(); sfx.skill();
+      } else if (charId === 'nci' && shield) {
+        shield = false; f.ok = false; pl.vy = -7.5; hud(); sfx.skill();
+      } else {
+        lives--; setBest(charId, score); hud(); sfx.hit();
+        if (lives <= 0) {
+          running = false;
+          document.getElementById('ovlTitle').textContent = 'Game Over! 🌿';
+          document.getElementById('ovlDesc').innerHTML = `<b>${c.emoji} ${c.name}</b> • Skor: <b>${score}</b> • Best: <b>${getBest(charId)}</b>`;
+          document.getElementById('ovl').style.display = 'flex';
+          return;
+        }
+        pl.x = Math.max(40, f.x - 90); pl.y = GY - pl.h - 20; pl.vy = 0;
+      }
+    }
+  }
+
+  if (hitBox(pl, flag)) {
+    lv++; score += 100; setBest(charId, score); hud(); sfx.winLv(); loadLv(lv);
+  }
+
+  for (const pt of fx) {
+    pt.p += 0.05;
+    if (m.id === 'wind') { pt.x += pt.vx; pt.y += Math.sin(pt.p) * 0.7; if (pt.x > cvs.width + 15) pt.x = -15; }
+    else if (m.id === 'fire') { pt.y += pt.vy; pt.x += Math.sin(pt.p); if (pt.y < -10) pt.y = GY - 5; }
+    else { pt.y += pt.vy; pt.x += Math.cos(pt.p) * 0.6; if (pt.y > GY) { pt.y = -10; pt.x = Math.random() * cvs.width; } }
+  }
+}
+
+function draw() {
+  const c = CHARS[charId], m = curMap();
+  const g = ctx.createLinearGradient(0, 0, 0, cvs.height);
+  g.addColorStop(0, m.top); g.addColorStop(1, m.bot);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+  ctx.save();
+  ctx.translate(-camX, 0);
+
+  for (const p of plats) {
+    if (p.y >= GY) {
+      ctx.fillStyle = m.gTop; ctx.fillRect(p.x, p.y, p.w, 12);
+      ctx.fillStyle = m.gBot; ctx.fillRect(p.x, p.y + 12, p.w, p.h - 12);
+    } else {
+      ctx.fillStyle = m.pBot; ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 6); ctx.fill();
+      ctx.fillStyle = m.pTop; ctx.fillRect(p.x + 2, p.y, p.w - 4, 4);
+    }
+  }
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const coin of coins) if (!coin.ok) { ctx.font = '21px serif'; ctx.fillText(coin.e, coin.x, coin.y); }
+  for (const s of shots) { ctx.font = '20px serif'; ctx.fillText('🔥', s.x, s.y); }
+  for (const f of foes) if (f.ok) { ctx.font = '25px serif'; ctx.fillText('🐛', f.x + f.w / 2, f.y + f.h / 2 + 2); }
+
+  ctx.fillStyle = '#5c4b3b'; ctx.fillRect(flag.x + 6, flag.y, 5, flag.h);
+  ctx.font = '26px serif'; ctx.fillText('🏁', flag.x + 20, flag.y + 14);
+
+  const px = pl.x + pl.w / 2, py = pl.y + pl.h / 2;
+  if (charId === 'nci' && shield) { ctx.strokeStyle = '#e26ea1'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, py, 21, 0, 6.28); ctx.stroke(); }
+  if (dashTimer > 0) { ctx.strokeStyle = '#3c99e6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, 20, 0, 6.28); ctx.stroke(); }
+  ctx.font = '30px serif'; ctx.fillText(c.emoji, px, py + 2);
+  ctx.restore();
+
+  for (const pt of fx) {
+    if (m.id === 'wind') {
+      ctx.strokeStyle = 'rgba(95,140,115,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x + 12, pt.y); ctx.stroke();
+    } else if (m.id === 'snow') {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.s, 0, 6.28); ctx.fill();
+    } else if (m.id === 'fire') {
+      ctx.fillStyle = 'rgba(255,110,30,0.8)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.s * 0.8, 0, 6.28); ctx.fill();
+    } else {
+      ctx.strokeStyle = 'rgba(55,150,210,0.7)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x - 2, pt.y + 7); ctx.stroke();
+    }
+  }
+}
+
+function loop() {
+  if (!running) return;
+  step(); draw();
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('keydown', e => {
+  if (['ArrowLeft', 'KeyA'].includes(e.code)) inp.l = true;
+  if (['ArrowRight', 'KeyD'].includes(e.code)) inp.r = true;
+  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { if (running) e.preventDefault(); inp.j = true; }
+  if (['KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code)) doSkill();
+});
+window.addEventListener('keyup', e => {
+  if (['ArrowLeft', 'KeyA'].includes(e.code)) inp.l = false;
+  if (['ArrowRight', 'KeyD'].includes(e.code)) inp.r = false;
+  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) inp.j = false;
+});
+
+function hold(id, k) {
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); inp[k] = true; });
+  el.addEventListener('pointerup', () => inp[k] = false);
+  el.addEventListener('pointerleave', () => inp[k] = false);
+}
+hold('pLeft', 'l'); hold('pRight', 'r'); hold('pJump', 'j');
+document.getElementById('pSkill').addEventListener('pointerdown', e => { e.preventDefault(); doSkill(); });
+
+renderChar(); loadLv(1); hud(); draw();
+</script>
+</body>
+</html>
